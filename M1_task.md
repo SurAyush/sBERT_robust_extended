@@ -46,18 +46,6 @@ The STS-B dataset consists of sentence pairs annotated with similarity scores ra
 
 ---
 
-### 4.2 SciCite Dataset
-
-SciCite is a scientific citation intent classification dataset, where each citation sentence is labeled according to its rhetorical role, such as background, method, or result.
-
-* Task: Multi-class classification
-* Domain: Scientific text
-* Labels: Background, Method, Result
-* Number of samples: ~11,000 citation sentences
-* Evaluation metric: Macro F1-score
-
----
-
 ## 5. Related Work
 
 ### 5.1 Robust Scientific Text Classification Using Prompt Tuning
@@ -76,7 +64,7 @@ SimCSE proposes a simple contrastive learning framework for sentence embeddings 
 
 ## 6. Data Cleaning (To Be Performed)
 
-For both datasets, the following preprocessing steps will be applied:
+Fo dataset, the following preprocessing steps will be applied:
 
 * Removal of empty or null sentences
 * Normalization of whitespace and punctuation
