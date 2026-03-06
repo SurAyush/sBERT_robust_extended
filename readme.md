@@ -43,7 +43,6 @@ This improves **robustness and performance** when training data is scarce.
 
 * **Sentence-BERT (SBERT)** bi-encoder
 * Base encoder: BERT / MiniLM / RoBERTa
-* Training via **contrastive (InfoNCE) loss**
 
 ---
 
@@ -51,12 +50,15 @@ This improves **robustness and performance** when training data is scarce.
 
 We explicitly focus on **low-resource settings**:
 
-* Training subsets of **50, 100, 200 samples**
 * This is intentional and central to the research question
 
 ---
 
-## 5. Data Augmentation Strategy
+## 5. DataSet
+
+
+
+## 6. Data Augmentation Strategy
 
 For each original sentence ( x ):
 
@@ -77,7 +79,7 @@ So we have:
 
 ---
 
-## 6. Worst-Case Augmentation Selection (CWL)
+## 7. Worst-Case Augmentation Selection (CWL)
 
 Inspired by the base paper’s **Constraint-guided Worst-case Learning (CWL)**.
 
@@ -93,26 +95,22 @@ For each sentence:
    
    * max (h-h_)^2 
 
-➡️ **Only the hardest augmentation is used** in training.
+**Only the hardest augmentation is used** in training.
 The other augmentation is ignored for that step.
 
 ---
 
-## 7. Training Objective
+## 8. Training Objective
 
-### 7.1 Contrastive Loss (Main Task)
+### 8.1 Mean Squared Loss (Main Task)
 
-We apply InfoNCE loss on:
+We apply MSE loss on:
 
-* Original sentence and its true positive: ( (x, x^+) )
-* Hardest augmentation and the same positive: ( ~x*, x^+) )
-
-* L_{CL} = L_{InfoNCE}(x, x^+) + L_{InfoNCE}(x*, x^+)
-
+* Cosine Similarity of two sentence (x1,x2) and the scaled similarity score.
 
 ---
 
-### 7.2 Consistency Regularization (Robustness)
+### 8.2 Consistency Regularization (Robustness)
 
 We enforce embedding consistency between original and hardest augmentation:
 
@@ -123,42 +121,39 @@ This prevents unstable embedding drift.
 
 ---
 
-### 7.3 Final Training Loss
+### 8.3 Final Training Loss
 
 * L = L_{CL} + lambda * L_{cons}
 
 
 * lambda controls strength of consistency regularization
-* Tuned empirically (e.g., 0.5 – 1.5)
+* Tuned empirically (e.g., 0.1 – 1.5)
 
 ---
 
-## 8. Key Design Choices (Important Clarifications)
+## 9. Key Design Choices (Important Clarifications)
 
 * Augmented sentences are **NOT treated as positive pairs**
-* We **do not** apply contrastive loss directly between ( x ) and ( ~x )
 * Consistency is enforced **via L2 regularization only**
 * Augmentations are generated **offline**
 * Only **one augmentation per sample** is used per step (CWL)
 
 ---
 
-## 9. Baselines for Comparison
+## 10. Baselines for Comparison
 
 We compare against:
 
 1. Standard SBERT (no augmentation)
 2. SBERT + augmentation only
-3. (Optional) SimCSE
 
 ---
 
-## 10. Evaluation
+## 11. Evaluation
 
 ### Performance
 
 * STS Spearman correlation
-* Paraphrase classification accuracy / F1
 
 ### Robustness
 
@@ -167,21 +162,53 @@ We compare against:
 
 ---
 
-## 11. Expected Outcomes (Hypothesis)
+## 12. Expected Outcomes (Hypothesis)
 
-| Training Data Size | Expected Best Method |
-| ------------------ | -------------------- |
-| 50–100 samples     | **Our method**       |
-| 200–500 samples    | Comparable           |
-| Large datasets     | Standard SBERT       |
+| Training Data Size(%) | Expected Best Method |
+| ------------------    | -------------------- |
+| 10% to 30%            | **Our method**       |
+| 30% to 60%            | Comparable           |
+| 60% to 100%           | Standard SBERT       |
 
 This mirrors the behavior observed in the base paper.
 
 ---
 
-## 12. Contribution Summary (Paper-ready)
+## 13. Contribution Summary (Paper-ready)
 
 * We adapt augmentation-based consistency regularization from prompt tuning to contrastive sentence embedding learning.
 * We introduce worst-case augmentation selection in embedding space.
 * We show significant gains in low-resource training scenarios.
 * We demonstrate improved robustness to semantic perturbations.
+
+## 14. Results (uptil now)
+
+### Vanilla BERT (not finetuned) performance
+
+> Spearman Correlation (Test DataSet): **0.4729**
+
+### 14.1. Split: `train-10`
+
+The split has 10% of training data (~550 samples)
+
+> SBERT: **0.7441**
+> Our Method (*lambda = 0.1*): **0.7733**
+
+
+### 14.2. Split: `train-20`
+
+The split has 20% of training data (~1100 samples)
+
+> SBERT: **0.7788**
+> Our Method (*lambda = 0.1*): **0.7964**
+
+
+### 14.3. Split: `train-40`
+
+The split has 40% of training data (~2300 samples)
+
+> SBERT: **0.8192**
+> Our Method (*lambda = 0.1*): **0.8320**
+
+
+There is a steady reduction in delta (Our Method- Vanilla SBERT) when the dataset size increases as expected.
